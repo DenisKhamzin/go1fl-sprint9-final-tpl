@@ -20,14 +20,12 @@ func generateRandomElements(size int) []int {
 		return nil
 	}
 	// creating empty slice
-	bigSlice := []int{}
-	// ceed is based on timestamp
-	ceed := rand.NewSource(time.Now().Unix())
-	for range size {
-		// generating random number
-		randomNumber := ceed.Int63()
+	bigSlice := make([]int, size)
+	// seed is based on timestamp
+	seed := rand.NewSource(time.Now().Unix())
+	for i := range size {
 		// adding generated number to slice
-		bigSlice = append(bigSlice, int(randomNumber))
+		bigSlice[i] = int(seed.Int63())
 	}
 	// returning result
 	return bigSlice
@@ -115,14 +113,22 @@ func maxChunks(data []int) int {
 func main() {
 	// generating SIZE integer numbers
 	fmt.Printf("Генерируем %d целых чисел\n", SIZE)
+
+	start := time.Now()
+
 	randomElements := generateRandomElements(SIZE)
+
+	elapsed := time.Since(start)
+
+	fmt.Printf("Время генерации %d ms\n", elapsed.Milliseconds())
+
 	// calculating max number without goroutines
 	fmt.Println("Ищем максимальное значение в один поток")
 	// start time
-	start := time.Now()
+	start = time.Now()
 	max := maximum(randomElements)
 	// elapsed variable for comparing total time
-	elapsed := time.Since(start)
+	elapsed = time.Since(start)
 	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed.Milliseconds())
 	// calculating max number with goroutines
 	fmt.Printf("Ищем максимальное значение в %d потоков\n", CHUNKS)
