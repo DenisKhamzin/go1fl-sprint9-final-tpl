@@ -3,38 +3,33 @@ package main
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 // testing generateRandomElements() function
 func TestGenerateRandomElements(t *testing.T) {
-	// special struct with test data with not positive ineger number
-	nilExpectedTests := []struct {
-		description string
-		number      int
-	}{
-		{"нулевой аргумент", 0},
-		{"отрицательный элемент", -1},
-	}
-	// special struct with test data with positive integer number
-	lenghtSliceTests := []struct {
+	// special struct with test data
+	tests := []struct {
 		description   string
 		number        int
 		lenghtOfSlice int
 	}{
+		{"нулевой аргумент", 0, 0},
+		{"отрицательный элемент", -1, 0},
 		{"два элемента", 2, 2},
 		{"сто элементов", 100, 100},
 		{"тысяча элементов", 1000, 1000},
 	}
-	// waiting nil slice as result when argument is not positive number
-	for _, test := range nilExpectedTests {
+	// testing function with test data
+	for _, test := range tests {
 		result := generateRandomElements(test.number)
-		require.Nil(t, result, test.description)
-	}
-	// comparing length of returned slice
-	for _, test := range lenghtSliceTests {
-		result := generateRandomElements(test.number)
-		require.Len(t, result, test.lenghtOfSlice, test.description)
+		if test.number < 1 {
+			// expected nil result if number is not positive
+			require.Nil(t, result, test.description)
+		} else {
+			assert.Len(t, result, test.lenghtOfSlice, test.description)
+		}
 	}
 }
 
@@ -61,6 +56,6 @@ func TestMaximum(t *testing.T) {
 	// testing function with test data
 	for _, test := range tests {
 		result := maximum(test.values)
-		require.Equal(t, result, test.maximum, test.description)
+		assert.Equal(t, result, test.maximum, test.description)
 	}
 }
