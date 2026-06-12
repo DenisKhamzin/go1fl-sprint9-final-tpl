@@ -71,29 +71,34 @@ func maxChunks(data []int) int {
 	}
 	// defining sync variables for using goroutines
 	var wg sync.WaitGroup
-
+	// variable of length of incoming slice
 	lengthOfData := len(data)
+	// slice variable for maximum results
 	maxValues := make([]int, CHUNKS)
+	// variables for limits of every chunk, assigned values are limits of first chunk
 	beginingOfChunk := 0
 	endOfChunk := lengthOfData / CHUNKS
+	// size of chunk variable
 	chunkSize := endOfChunk
-	for i := range CHUNKS {
+	for index := range CHUNKS {
 		wg.Add(1)
-		index := i
 		go func(chunk []int) {
 			defer wg.Done()
+			// changing value of maxValues by its index
 			maxValues[index] = maximum(chunk)
-		}(data[beginingOfChunk:endOfChunk])
-
+		}(data[beginingOfChunk:endOfChunk]) // argument for anonimous function is a slice of incoming data
+		// calculating limits of next chunk
 		beginingOfChunk = endOfChunk + 1
 		endOfChunk += chunkSize
-
-		if i == CHUNKS-2 {
+		// limits of the last chunk must be end of incoming data.
+		// In case if ( lengthOfData % CHUNKS != 0 ) the last chunk might be bigger than others
+		if index == CHUNKS-2 {
 			endOfChunk = lengthOfData
 		}
 	}
-
+	// waiting of end of every goroutine
 	wg.Wait()
+	// returning maximum value of maxValues
 	maximumValue := maximum(maxValues)
 	return maximumValue
 }
