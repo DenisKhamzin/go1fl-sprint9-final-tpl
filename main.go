@@ -33,7 +33,7 @@ func generateRandomElements(size int) []int {
 
 // maximum returns the maximum number of elements.
 func maximum(data []int) int {
-	// function doesn't returning error, so default returned integer should be zero (0)
+	// function doesn't return error, so default returned integer should be zero (0)
 
 	// checking if incoming slice is nil
 	if data == nil {
@@ -57,7 +57,7 @@ func maximum(data []int) int {
 
 // maxChunks returns the maximum number of elements in a chunks.
 func maxChunks(data []int) int {
-	// function doesn't returning error, so default returned integer should be zero (0)
+	// function doesn't return error, so default returned integer should be zero (0)
 
 	// checking if incoming slice is nil
 	if data == nil {
@@ -69,66 +69,44 @@ func maxChunks(data []int) int {
 	}
 	// defining sync variables for using goroutines
 	var wg sync.WaitGroup
-	var mu sync.Mutex
-	// slice of max values for every chunk
-	maxValues := []int{}
-	// defining special variable for dividing incoming slice using its indexes, variable contains end indexes for every chunk
-	borders := []int{}
-	// adding every end of chunk (index of slice)
-	for i := len(data)/CHUNKS - 1; i < len(data); {
-		borders = append(borders, i)
-		// next adding to borders end of chunk
-		i += len(data) / CHUNKS
-	}
-	// defining index (start of first chunk)
-	start := 0
-	for _, i := range borders {
-		// adding goroutine to WaitGroup variable
+
+	lengthOfData := len(data)
+	maxValues := make([]int, CHUNKS)
+	beginingOfChunk := 0
+	endOfChunk := lengthOfData / CHUNKS
+	chunkSize := endOfChunk
+	for i := range CHUNKS {
 		wg.Add(1)
-		// chunk for current goroutine
-		CHUNK := data[start:i]
-		// defining anonimous function and calling it with current CHUNK as argument
+		index := i
 		go func(chunk []int) {
-			// closing goroutine
 			defer wg.Done()
-			// using maximum() function for calculating max value of current CHUNK
-			max := maximum(chunk)
-			// lock mutex for adding valur to maxValues variable
-			mu.Lock()
-			maxValues = append(maxValues, max)
-			// unlock mutex
-			mu.Unlock()
-		}(CHUNK)
-		// beginning index of next chunk
-		start = i + 1
+			maxValues[index] = maximum(chunk)
+		}(data[beginingOfChunk:endOfChunk])
+
+		beginingOfChunk = endOfChunk + 1
+		endOfChunk += chunkSize
+
+		if i == CHUNKS-2 {
+			endOfChunk = lengthOfData
+		}
 	}
-	// waiting for finish of every goroutine
+
 	wg.Wait()
-	// calculating maximum value of maximumValues slice
 	maximumValue := maximum(maxValues)
-	// returning max number variable
 	return maximumValue
 }
 
 func main() {
 	// generating SIZE integer numbers
 	fmt.Printf("Генерируем %d целых чисел\n", SIZE)
-
-	start := time.Now()
-
 	randomElements := generateRandomElements(SIZE)
-
-	elapsed := time.Since(start)
-
-	fmt.Printf("Время генерации %d ms\n", elapsed.Milliseconds())
-
 	// calculating max number without goroutines
 	fmt.Println("Ищем максимальное значение в один поток")
 	// start time
-	start = time.Now()
+	start := time.Now()
 	max := maximum(randomElements)
 	// elapsed variable for comparing total time
-	elapsed = time.Since(start)
+	elapsed := time.Since(start)
 	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed.Milliseconds())
 	// calculating max number with goroutines
 	fmt.Printf("Ищем максимальное значение в %d потоков\n", CHUNKS)
