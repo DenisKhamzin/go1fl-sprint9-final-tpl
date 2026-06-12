@@ -19,13 +19,15 @@ func generateRandomElements(size int) []int {
 		// returning nil slice if size is not positive
 		return nil
 	}
-	// creating empty slice
+	// creating zero filfulled slice
 	bigSlice := make([]int, size)
 	// seed is based on timestamp
-	seed := rand.NewSource(time.Now().Unix())
+	seed := time.Now().UnixNano()
+	// generator is based in seed
+	rng := rand.New(rand.NewSource(seed))
 	for i := range size {
 		// adding generated number to slice
-		bigSlice[i] = int(seed.Int63())
+		bigSlice[i] = rng.Int()
 	}
 	// returning result
 	return bigSlice
